@@ -10,7 +10,7 @@ _以下配置过程适用Xcode 7.0新建的默认iOS工程，iOS版本为8.0或�
 5. 查看“Build Settings”页，将“Build Option”中的“Enable Bitcode”一项设置为`NO`；点击“Editor”菜单，选择“Add Build Setting” -> “Add User-Defined Setting”，名字设置为`STRIP_BITCODE_FROM_COPIED_FILES`，值填写`NO`。
 6. 仍在“Build Settings”页，将“Build Option”中`EMBEDDED_CONTENT_CONTAINS_SWIFT`一项设置为`YES`。
 7. 编辑工程的`Info.plist`文件，加入`NSAppTransportSecurity`键，设为Dictionary类型；在其中增加子项`NSAllowsArbitraryLoads`，设为Boolean值`YES`。
-8. （可选）如果要使用SDK的用户属性分析API（`getUserInfo:`），需要额外在`Info.plist`文件中配置`LSApplicationQueriesSchemes`键值对，以便SDK能够通过iOS提供的`canOpenUrl:`方法来检测用户设备上安装的特征App。完整的配置内容参考文档：https://github.com/gongzhang/senz.sdk.ios.public/wiki/URL-Scheme配置
+8. （可选）如果要使用SDK的用户属性分析API（`getUserInfo:`），需要额外在`Info.plist`文件中配置`LSApplicationQueriesSchemes`键值对，以便SDK能够通过iOS提供的`canOpenUrl:`方法来检测用户设备上安装的特征App。完整的配置内容参考文档：https://github.com/petchat/senz.sdk/wiki/iOS-SDK-URL-Scheme配置
 
 检查是否正常导入了SDK：
 ```swift
