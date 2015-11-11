@@ -239,7 +239,43 @@ senz.homeOfficeEvent += { event in
 }];
 ```
 
-### 3.4 用户属性API
+### 3.4 监听运动状态
+Senz SDK共定义五种已知运动状态，在枚举`SZMotionStatusType`中定义如下：
+- 走路 - Walking
+- 跑步 - Running
+- 静坐 - Sitting
+- 骑车 - Biking
+- 乘车 - Commuting
+
+`SZMotionStatus`类的结构：
+```swift
+// Swift and Objective-C
+public final class SZMotionStatus {
+    public let timestamp: NSDate       // 状态改变发生时间
+    public let type: SZMotionStatusType   // 状态类型
+    public let typeName: String        // 状态的名词（仅用于Objective-C）
+    public let probability: Double?    // 可能性，取值0.0-1.0
+}
+```
+
+当Senz服务开启时，可以通过下面的接口来监听运动状态变化：
+```swift
+// Swift
+senz.motionEvent += { event in
+    // 收到新状态
+}
+```
+
+```objc
+// Objective-C
+// 开始监听
+[[NSNotificationCenter defaultCenter] addObserverForName:[SZConstants didReceiveMotionStatus] object:nil queue:nil usingBlock:^(NSNotification * _Nonnull note) {
+    SZMotionStatus *status = note.userInfo[SZConstants.kMotionStatus];
+    // 收到新状态
+}];
+```
+
+### 3.5 用户属性API
 用户属性API能过根据本机安装的App和其他信息来推断当前用户的特质。调用`getUserInfo:`方法来获取用户属性：
 
 ```swift
@@ -260,7 +296,7 @@ SZSenz.sharedInstance.getUserInfo { (result, error) -> () in
 }];
 ```
 
-用户属性的JSON对象的`键`是特质名称，`值`是特质的贴合程度。例如：
+用户属性的JSON对象的`Key`是特质名称，`Value`是特质的贴合程度。如：
 ```json
 {
     "has_car":0.10048,
