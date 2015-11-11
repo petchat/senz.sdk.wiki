@@ -240,76 +240,40 @@ senz.senzEvent += { event in
 }];
 ```
 
-开启监听后，也可以通过`NSNotificationCenter`来监听`SZDidReceiveSenzEvents`事件来获知Senz事件。事件保存在`NSNotification`的`userInfo`属性中，通过键`kSZSenzEvents`来获得`SZSenzEvent`数组。
+### 3.3 监听“居家／办公”（Home/Office）状态
+“居家／办公”状态有四种情况，在枚举`SZHomeOfficeStatusType`中定义：
+- 在家 - AtHome
+- 上班路上 - CommutingWork
+- 在公司 - AtWork
+- 回家路上 - CommutingHome
 
-### 3.3 监听Home/Office状态
 `SZHomeOfficeStatus`类的结构：
 ```swift
-// Swift
+// Swift and Objective-C
 public final class SZHomeOfficeStatus {
-    public enum SZHomeOfficeStatusType {
-        case Unknown        // 未知状态
-        case ArrivingHome   // 即将到家
-        case LeavingHome    // 即将离开家
-        case ArrivingOffice // 即将到达办公室
-        case LeavingOffice  // 即将离开办公室
-        case GoingHome      // 回家路上
-        case GoingOffice    // 前往办公室路上
-        case Undefined      // 尚未在此SDK版本中定义的状态
-    }
-    public let type: SZHomeOfficeStatusType // 状态类型
-    public let timestamp: NSDate            // 状态发生时间
-    public let expireTime: NSDate           // 状态过期时间
+    public let timestamp: NSDate       // 状态改变发生时间
+    public let type: SZHomeOfficeStatusType   // 状态类型
+    public let typeName: String        // 状态的名词（仅用于Objective-C）
+    public let probability: Double?    // 可能性，取值0.0-1.0
 }
-```
-
-```objc
-// Objective-C
-@interface SZHomeOfficeStatus : NSObject
-// 状态类型
-@property (nonatomic, readonly) enum SZHomeOfficeStatusType type;
-// 状态发生时间
-@property (nonatomic, readonly) NSDate * __nonnull timestamp;
-// 状态过期时间
-@property (nonatomic, readonly) NSDate * __nonnull expireTime;
-@end
-
-typedef SWIFT_ENUM(NSInteger, SZHomeOfficeStatusType) {
-  SZHomeOfficeStatusTypeUnknown = -1,       // 未知状态
-  SZHomeOfficeStatusTypeArrivingHome = 0,   // 即将到家
-  SZHomeOfficeStatusTypeLeavingHome = 1,    // 即将离开家
-  SZHomeOfficeStatusTypeArrivingOffice = 2, // 即将到达办公室
-  SZHomeOfficeStatusTypeLeavingOffice = 3,  // 即将离开办公室
-  SZHomeOfficeStatusTypeGoingHome = 4,      // 回家路上
-  SZHomeOfficeStatusTypeGoingOffice = 5,    // 前往办公室路上
-  SZHomeOfficeStatusTypeUndefined = 6,      // 尚未在此SDK版本中定义的状态
-};
 ```
 
 当Senz服务开启时，可以通过下面的接口来监听Home/Office状态变化：
 ```swift
 // Swift
-// 开始监听
-senz.startObservingHomeOfficeStatus() { status in
+senz.homeOfficeEvent += { event in
     // 收到新状态
 }
-...
-// 停止监听
-senz.stopObservingHomeOfficeStatus()
 ```
 
 ```objc
 // Objective-C
 // 开始监听
-[senz startObservingHomeOfficeStatus:^(SZHomeOfficeStatus * _Nonnull status) {
+[[NSNotificationCenter defaultCenter] addObserverForName:[SZConstants didReceiveHomeOfficeStatus] object:nil queue:nil usingBlock:^(NSNotification * _Nonnull note) {
+    SZHomeOfficeStatus *status = note.userInfo[SZConstants.kHomeOfficeStatus];
     // 收到新状态
 }];
-...
-// 停止监听
-[senz stopObservingHomeOfficeStatus];
 ```
-
-开启监听后，也可以通过`NSNotificationCenter`来监听`SZDidReceiveHomeOfficeStatus`事件来获知Home/Office状态变化。新的状态保存在`NSNotification`的`userInfo`属性中，通过键`kSZHomeOfficeStatus`来获得`SZHomeOfficeStatus`对象。
 
 ### 3.4 用户属性API
 用户属性API能过根据本机安装的App和其他信息来推断当前用户的特质。调用`getUserInfo:`方法来获取用户属性：
