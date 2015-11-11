@@ -195,53 +195,49 @@ if (location != nil) {
 ```
 
 ### 3.2 监听Senz事件（Senz Event）
-Senz事件指用户发生的事件，如某个时间段，用户在看电影或者逛商场。Senz事件的可能类型有：商圈工作中、学校工作中、学校上课中、户外锻炼、室内锻炼、在餐厅吃饭、 旅游、郊游、逛街、聚会、看电影、展览会、演唱会、音乐会、戏剧。 
+Senz事件指用户发生的事件，如某个时间点，用户来到电影院看电影，或到商场消费。Senz事件的类型定义在枚举`SZSenzEventType`中，枚举有以下取值：
+- 商圈工作中 - WorkingInCBD
+- 学校上课中 - StudyingInSchool
+- 学校工作中 - WorkingInSchool
+- 户外锻炼 - OutdoorExercise
+- 室内锻炼 - IndoorExercise
+- 在餐厅吃饭 - DinningOut
+- 旅游 - Travelling
+- 郊游 - ShortTrip
+- 聚会 - InParty
+- 逛街 - WindowShopping
+- 看电影 - AtCinema
+- 展览会 - AtExhibition
+- 演唱会 - AtPopsConcert
+- 戏剧 - AtTheatre
+- 音乐会 - AtClassicsConcert
+
 `SZSenzEvent`类的结构：
 ```swift
-// Swift
+// Swift and Objective-C
 public final class SZSenzEvent {
-    public let startTime: NSDate   // 事件开始时间
-    public let endTime: NSDate     // 事件结束时间
-    public let eventType: String   // 事件类型
-    public let probability: Double // 可能性，取值0.0-1.0
+    public let timestamp: NSDate       // 事件发生时间
+    public let type: SZSenzEventType   // 事件类型
+    public let typeName: String        // 事件类型的名词（仅用于Objective-C）
+    public let probability: Double?    // 可能性，取值0.0-1.0
 }
-```
-
-```objc
-// Objective-C
-@interface SZSenzEvent : NSObject
-// 事件开始时间
-@property (nonatomic, readonly) NSDate * __nonnull startTime;
-// 事件结束时间
-@property (nonatomic, readonly) NSDate * __nonnull endTime;
-// 事件类型
-@property (nonatomic, readonly, copy) NSString * __nonnull eventType;
-// 可能性，取值0.0-1.0
-@property (nonatomic, readonly) double probability;
-@end
 ```
 
 当Senz服务开启时，可以通过下面的接口来监听Senz事件：
 ```swift
 // Swift
-// 开始监听
-senz.startObservingSenzEvent() { events in
+senz.senzEvent += { event in
     // 收到新事件
 }
-...
-// 停止监听
-senz.stopObservingSenzEvent()
 ```
 
 ```objc
 // Objective-C
 // 开始监听
-[senz startObservingSenzEvent:^(NSArray<SZSenzEvent *> * _Nonnull events) {
+[[NSNotificationCenter defaultCenter] addObserverForName:[SZConstants didReceiveSenzEvent] object:nil queue:nil usingBlock:^(NSNotification * _Nonnull note) {
+    SZSenzEvent *event = note.userInfo[SZConstants.kSenzEvent];
     // 收到新事件
 }];
-...
-// 停止监听
-[senz stopObservingSenzEvent];
 ```
 
 开启监听后，也可以通过`NSNotificationCenter`来监听`SZDidReceiveSenzEvents`事件来获知Senz事件。事件保存在`NSNotification`的`userInfo`属性中，通过键`kSZSenzEvents`来获得`SZSenzEvent`数组。
