@@ -121,64 +121,7 @@ Senz服务启动后，客户端程序即便进入系统后台，程序代码仍�
 ## 3. 使用服务
 
 ### 3.1 获取地理位置
-`SZLocationData`数据结构的内容：
-```swift
-// Swift
-public final class SZLocationData {
-    // 数据获取时间
-    public let timestamp: NSDate
-    // 经纬度坐标
-    public let coordinate: CLLocationCoordinate2D
-    // 海拔
-    public let altitude: CLLocationDistance
-    // 精度半径
-    public var accuracyRadius: CLLocationAccuracy
-    // 行进速度向量
-    public let velocity: (spped: CLLocationSpeed, course: CLLocationDirection)
-}
-```
-
-```objc
-// Objective-C
-@interface SZLocationData : NSObject
-// 数据获取时间
-@property (nonatomic, readonly) NSDate * __nonnull timestamp;
-// 经纬度坐标
-@property (nonatomic, readonly) CLLocationCoordinate2D coordinate;
-// 海拔
-@property (nonatomic, readonly) CLLocationDistance altitude;
-// 精度半径
-@property (nonatomic, readonly) CLLocationAccuracy accuracyRadius;
-@end
-```
-
-Senz SDK能够周期性获取当前地理位置，可以通过监听`SZDidCollectLocationData`通知来获知：
-```swift
-// Swift
-let center = NSNotificationCenter.defaultCenter()
-let queue = NSOperationQueue.mainQueue()
-center.addObserverForName(SZDidCollectLocationData, object: nil, queue: queue) { note in
-    let locationData = note.userInfo![kSZLocationData] as! SZLocationData
-    // 收到地理位置更新：locationData
-}
-```
-
-```objc
-// Objective-C
-NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
-NSOperationQueue *queue = [NSOperationQueue mainQueue];
-[center addObserverForName:SZDidCollectLocationData object:nil queue:queue usingBlock:^(NSNotification * _Nonnull note) {
-    SZLocationData *locationData = (SZLocationData *) note.userInfo[kSZLocationData];
-    // 收到地理位置更新：locationData
-}];
-```
-
-数据更新周期设定：
-```swift
-// Swift and Objective-C
-senz.dataCollector.periodInMinutes = 3.0 // 每隔3分钟更新一次
-```
-也可以快速同步查询最近一次地理位置：
+Senz SDK能够周期性获取用户的地理位置，客户应用通常不再需要从`CoreLocation`自行获取位置信息。Senz SDK能够根据用户当前状态，动态调整位置获取的频率，从而在精确度和省电之间取得平衡。从Senz SDK获取最近的地理位置：
 ```swift
 // Swift
 if let location = senz.dataCollector.latestLocation {
@@ -192,6 +135,27 @@ CLLocation *location = senz.dataCollector.latestLocation;
 if (location != nil) {
     // location是最近一次更新的地理位置
 }
+```
+
+可以通过监听`SZDidCollectLocationData`通知来获知地理位置数据更新：
+```swift
+// Swift
+let center = NSNotificationCenter.defaultCenter()
+let queue = NSOperationQueue.mainQueue()
+center.addObserverForName(SZDidCollectLocationData, object: nil, queue: queue) { note in
+    let location = note.userInfo![kSZLocationData] as! SZLocationData
+    // 收到地理位置更新：location
+}
+```
+
+```objc
+// Objective-C
+NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+NSOperationQueue *queue = [NSOperationQueue mainQueue];
+[center addObserverForName:SZDidCollectLocationData object:nil queue:queue usingBlock:^(NSNotification * _Nonnull note) {
+    SZLocationData *location = (SZLocationData *) note.userInfo[kSZLocationData];
+    // 收到地理位置更新：location
+}];
 ```
 
 ### 3.2 监听Senz事件（Senz Event）
