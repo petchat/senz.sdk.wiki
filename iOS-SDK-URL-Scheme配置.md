@@ -98,5 +98,11 @@ Info.plist中增加以下键值对：
         <string>wx15f5f4874ca259f4</string>
         <string>maimai</string>
         <string>gpappsptracker</string>
+        <string>fb892059210855646</string>
+        <string>diyidanApp</string>
+        <string>qisi-miaowu</string>
+        <string>moderncombat5</string>
+        <string>douban</string>
+        <string>fb690517271043345</string>
 </array>
 ```
