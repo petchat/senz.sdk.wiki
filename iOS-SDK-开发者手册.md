@@ -27,7 +27,6 @@ NSLog("\(SZSDKVersion)") // 能够正常编译并打印SDK版本号
 #import <CoreLocation/CoreLocation.h>
 #import <CoreMotion/CoreMotion.h>
 #import "Senz/Senz.h"
-#import "Senz/Senz-swift.h"
 
 ...
 NSLog(@"%@", SZConstants.sdkVersion); // 能够正常编译并打印SDK版本号
