@@ -54,39 +54,28 @@ if ([CLLocationManager authorizationStatus] == kCLAuthorizationStatusNotDetermin
 
 ### 2.1 注册设备
 
-首次调用Senz SDK的服务之前，需要先进行注册，将客户端的App ID（在Senz网站申请）和设备ID（自动生成）告知Senz服务器。
+首次调用Senz SDK的服务之前，需要先进行注册，将客户端的App ID（在[Senz开发者网站](http://dashboard.avosapps.com/)申请）和设备ID（自动生成）告知Senz服务器。注册方法是异步执行的，客户端App无须了解注册流程何时完成，也无需检查网络状况，SDK会保证设备信息能够及时注册到Senz服务器。
 ```swift
 // Swift
 if SZSenz.isRegistered {
-    // 已经成功注册
+    // 已经注册过
 } else {
     // 在Senz服务器上注册设备
-    SZSenz.registerDevice(appID: "xxxxxxxx", completion: { (succeeded, err) in
-        // 检查succeeded变量得知是否成功注册
-    }
+    SZSenz.registerDevice(appID: "5650125a60b2ed3620977c25")
 }
 ```
 
 ```objc
 // Objective-C
 if (SZSenz.isRegistered) {
-    // 已经成功注册
+    // 已经注册过
 } else {
     // 在Senz服务器上注册设备
-    [SZSenz registerDeviceWithAppID:@"xxxxxxxx" completion:^(BOOL succeeded, NSError * _Nullable err) {
-        // 检查succeeded变量得知是否成功注册
-    }];
+    [SZSenz registerDeviceWithDeviceID:nil appID: @"5650125a60b2ed3620977c25"];
 }
 ```
 
-一旦注册成功，Senz SDK会将注册信息保存在`NSUserDefaults`中。使用`SZUserDefault`类来查询注册信息：
-```swift
-// Swift and Objective-C
-SZUserDefault.deviceUUID     // 设备ID
-SZUserDefault.appID          // 应用ID
-SZUserDefault.userID         // 用户ID
-SZUserDefault.installationID // 本次安装ID
-```
+Senz SDK将注册信息保存在`NSUserDefaults`中。
 
 ### 2.2 启动和停止服务
 
