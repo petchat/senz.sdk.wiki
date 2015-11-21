@@ -50,6 +50,9 @@ if ([CLLocationManager authorizationStatus] == kCLAuthorizationStatusNotDetermin
 }
 ```
 
+### 1.3 线程安全
+Senz SDK中所有的类、方法、属性和其它成员都**只能在主线程调用**，Senz SDK提供的所有回调接口也都是**在主线程执行**的。
+
 ## 2. 准备工作
 
 ### 2.1 注册设备
